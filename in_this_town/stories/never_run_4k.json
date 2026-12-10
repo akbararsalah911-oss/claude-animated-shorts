@@ -1,0 +1,384 @@
+{
+ "title": "In this town, you must never run (4K60 remaster)",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+12%",
+ "seconds": 20,
+ "fps": 60,
+ "samples": 16,
+ "fx": {
+  "flash_into": [
+   "oneStep",
+   "twoStep",
+   "clock",
+   "stampede",
+   "rule"
+  ],
+  "speed_lines": true,
+  "zoom": true,
+  "shake": {
+   "oneStep": 0.4,
+   "twoStep": 0.6,
+   "stampede": 1.0,
+   "atme": 1.3,
+   "clock": 0.25
+  },
+  "punch_words": [
+   "@head",
+   "@town#2",
+   "@me#1",
+   "@one",
+   "@two",
+   "@stopped",
+   "@first"
+  ]
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "line": "In this town, you must never run."
+  },
+  {
+   "id": "late",
+   "line": "Late for school?"
+  },
+  {
+   "id": "powwalk",
+   "line": "You speed-walk."
+  },
+  {
+   "id": "dog",
+   "line": "Chased by a dog?"
+  },
+  {
+   "id": "dogwalk",
+   "line": "The dog speed-walks too."
+  },
+  {
+   "id": "cops",
+   "line": "Even the cops"
+  },
+  {
+   "id": "robber",
+   "line": "speed-walk after robbers."
+  },
+  {
+   "id": "nobody",
+   "line": "Nobody knows what happens if you run."
+  },
+  {
+   "id": "tried",
+   "line": "So this morning, I tried it."
+  },
+  {
+   "id": "oneStep",
+   "line": "One step."
+  },
+  {
+   "id": "twoStep",
+   "line": "Two steps."
+  },
+  {
+   "id": "clock",
+   "line": "The clock tower stopped."
+  },
+  {
+   "id": "heads",
+   "line": "Every head in town turned to me."
+  },
+  {
+   "id": "stampede",
+   "line": "Then the whole town started running..."
+  },
+  {
+   "id": "atme",
+   "line": "straight at me."
+  },
+  {
+   "id": "rule",
+   "line": "Turns out the rule isn't don't run."
+  },
+  {
+   "id": "first",
+   "line": "It's don't run first. So whatever you do..."
+  }
+ ],
+ "audio": {
+  "bpm": 150,
+  "music_db": -22,
+  "sfx_db": -9,
+  "music": [
+   [
+    "groove",
+    0
+   ],
+   [
+    "sneak",
+    "nobody"
+   ],
+   [
+    "build",
+    "tried"
+   ],
+   [
+    "none",
+    "oneStep"
+   ],
+   [
+    "drone",
+    "clock"
+   ],
+   [
+    "none",
+    "@stopped"
+   ],
+   [
+    "chase",
+    "stampede"
+   ],
+   [
+    "none",
+    "rule"
+   ],
+   [
+    "light",
+    "rule+0.75"
+   ],
+   [
+    "groove",
+    "first"
+   ]
+  ],
+  "sfx": [
+   [
+    "impact",
+    0,
+    0
+   ],
+   [
+    "whoosh",
+    "cuts",
+    -9
+   ],
+   [
+    "bell",
+    "late",
+    -7
+   ],
+   [
+    "steps",
+    "powwalk",
+    -5
+   ],
+   [
+    "woof2",
+    "@dog?",
+    -1
+   ],
+   [
+    "steps",
+    "dogwalk",
+    -9
+   ],
+   [
+    "boing",
+    "@too",
+    -6
+   ],
+   [
+    "siren",
+    "cops",
+    -9
+   ],
+   [
+    "steps",
+    "robber",
+    -9
+   ],
+   [
+    "thud",
+    "@one",
+    0
+   ],
+   [
+    "thud",
+    "@two",
+    2
+   ],
+   [
+    "tick",
+    "clock+0.03",
+    -3
+   ],
+   [
+    "tock",
+    "clock+0.33",
+    -3
+   ],
+   [
+    "tick",
+    "clock+0.6",
+    -3
+   ],
+   [
+    "scratch",
+    "@stopped",
+    -1
+   ],
+   [
+    "clunk",
+    "@stopped",
+    -2
+   ],
+   [
+    "whip",
+    "heads+0.05",
+    -6
+   ],
+   [
+    "whip",
+    "heads+0.22",
+    -6
+   ],
+   [
+    "whip",
+    "heads+0.38",
+    -6
+   ],
+   [
+    "whip",
+    "heads+0.55",
+    -6
+   ],
+   [
+    "dun1",
+    "@head",
+    -2
+   ],
+   [
+    "dun1",
+    "@town#2",
+    -2
+   ],
+   [
+    "dun3",
+    "@me#1",
+    0
+   ],
+   [
+    "impact",
+    "stampede",
+    0
+   ],
+   [
+    "rumble",
+    "stampede",
+    -2
+   ],
+   [
+    "riser",
+    "atme-0.5",
+    -4
+   ],
+   [
+    "impact",
+    "rule",
+    -1
+   ],
+   [
+    "ding",
+    "@first",
+    -3
+   ],
+   [
+    "riser",
+    "first+1.25",
+    -6
+   ],
+   [
+    "pop",
+    "cards",
+    -14
+   ],
+   [
+    "snap",
+    "@too",
+    -6
+   ],
+   [
+    "snap",
+    "@robbers.",
+    -6
+   ],
+   [
+    "boing",
+    "@me#2",
+    -8
+   ]
+  ]
+ },
+ "scene": "never_run.py",
+ "master": {
+  "freeze": [
+   [
+    "@too",
+    0.22
+   ],
+   [
+    "@robbers.",
+    0.26
+   ],
+   [
+    "@stopped",
+    0.3
+   ],
+   [
+    "@me#2",
+    0.12
+   ]
+  ],
+  "ramp": {
+   "oneStep": "slowfast",
+   "twoStep": "slowfast",
+   "stampede": "slowfast",
+   "atme": "fastslow"
+  },
+  "transitions": {
+   "late": "whip_h",
+   "powwalk": "whip_v",
+   "dog": "zoom",
+   "dogwalk": "whip_h",
+   "cops": "glitch",
+   "robber": "whip_h",
+   "nobody": "zoom",
+   "tried": "spin",
+   "oneStep": "flash",
+   "twoStep": "cut",
+   "clock": "zoom",
+   "heads": "glitch",
+   "stampede": "flash",
+   "atme": "whip_v",
+   "rule": "flash",
+   "first": "spin"
+  },
+  "emphasis": [
+   "never",
+   "run",
+   "run.",
+   "school",
+   "speed-walk",
+   "dog",
+   "speed-walks",
+   "cops",
+   "robbers",
+   "nobody",
+   "one",
+   "two",
+   "stopped",
+   "every",
+   "whole",
+   "running",
+   "me",
+   "first"
+  ]
+ }
+}
