@@ -1,0 +1,28 @@
+{
+ "title": "In this town, you must never run",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+12%",
+ "seconds": 20,
+ "fps": 30,
+ "samples": 16,
+ "fx": {"flash_into": ["oneStep", "clock", "stampede"], "speed_lines": true},
+ "shots": [
+  {"id": "hook",     "line": "In this town, you must never run."},
+  {"id": "late",     "line": "Late for school?"},
+  {"id": "powwalk",  "line": "You speed-walk."},
+  {"id": "dog",      "line": "Chased by a dog?"},
+  {"id": "dogwalk",  "line": "The dog speed-walks too."},
+  {"id": "cops",     "line": "Even the cops"},
+  {"id": "robber",   "line": "speed-walk after robbers."},
+  {"id": "nobody",   "line": "Nobody knows what happens if you run."},
+  {"id": "tried",    "line": "So this morning, I tried it."},
+  {"id": "oneStep",  "line": "One step."},
+  {"id": "twoStep",  "line": "Two steps."},
+  {"id": "clock",    "line": "The clock tower stopped."},
+  {"id": "heads",    "line": "Every head in town turned to me."},
+  {"id": "stampede", "line": "Then the whole town started running..."},
+  {"id": "atme",     "line": "straight at me."},
+  {"id": "rule",     "line": "Turns out the rule isn't don't run."},
+  {"id": "first",    "line": "It's don't run first. So whatever you do..."}
+ ]
+}
