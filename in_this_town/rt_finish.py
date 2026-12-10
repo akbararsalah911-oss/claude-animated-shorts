@@ -106,6 +106,44 @@ def speed_lines(W, H, seed, n=46):
     return np.asarray(img).astype(np.float32)[..., None] / 255.0
 
 
+def word_time(words, ref):
+    w, _, nth = ref.lstrip("@").partition("#"); nth = int(nth or 1); seen = 0
+    for wd in words:
+        if wd["word"].lower().strip(".,!?…") == w.lower().strip(".,!?…"):
+            seen += 1
+            if seen == nth: return wd["t0"]
+    return None
+
+
+class Moves:
+    """Edit-room camera on top of the rendered frames (story fx "zoom", "shake", "punch_words"):
+    every cut lands zoomed in and settles, each shot drifts in or out, chosen words snap the frame closer,
+    chosen shots shake, and the first frames after a cut get a whip blur."""
+    def __init__(self, fx, shots, words, W, H, fps):
+        self.on = bool(fx.get("zoom")); self.shots = shots; self.W, self.H, self.fps = W, H, fps
+        self.shake = fx.get("shake", {})
+        self.punch = sorted(t for t in (word_time(words, r) for r in fx.get("punch_words", [])) if t is not None)
+
+    def apply(self, f, t):
+        if not self.on: return f
+        si = next((i for i, s in enumerate(self.shots) if s["t0"] <= t < s["t1"]), len(self.shots) - 1); s = self.shots[si]
+        u = (t - s["t0"]) / max(1e-3, s["t1"] - s["t0"]); k = min(1.0, (t - s["t0"]) / 0.22)
+        drift = 0.05 * u if si % 2 == 0 else 0.05 * (1 - u)
+        sc = 1.0 + drift + 0.11 * (1 - k) ** 3
+        for tw in self.punch:
+            if s["t0"] <= tw <= t: sc += 0.075 * (1 - (1 - min(1.0, (t - tw) / 0.07)) ** 3)
+        a = self.shake.get(s["id"], 0.0); dx = dy = rot = 0.0
+        if a:
+            q = t * 31.0; dx = a * self.W * 0.011 * (math.sin(q) + 0.6 * math.sin(q * 2.3 + 1)); dy = a * self.W * 0.011 * (math.sin(q * 1.7 + 2) + 0.5 * math.sin(q * 3.1))
+            rot = a * 0.7 * math.sin(q * 0.9 + 0.5); sc += 0.02 * a
+        M = cv2.getRotationMatrix2D((self.W / 2, self.H * 0.45), rot, sc); M[0, 2] += dx; M[1, 2] += dy
+        f = cv2.warpAffine(f, M, (self.W, self.H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        fr = int(round((t - s["t0"]) * self.fps))
+        if si > 0 and fr < 2:                                   # whip blur into the new shot
+            n = int(self.W * (0.05 if fr == 0 else 0.022)) | 1; f = cv2.blur(f, (n, 1) if si % 2 else (1, n))
+        return f
+
+
 def main(story_path, preview=False):
     story = json.load(open(story_path, encoding="utf-8")); fps = int(story.get("fps", 30)); total = float(story.get("seconds", 20))
     words = json.load(open(os.path.join(BUILD, "words.json"), encoding="utf-8"))["words"]
@@ -113,9 +151,11 @@ def main(story_path, preview=False):
     fx = story.get("fx", {})
     first = cv2.imread(os.path.join(BUILD, "frames", "f_00000.jpg")); H, W = first.shape[:2]
     caps = Captions(words, W, H, total)
+    mix = os.path.join(BUILD, "mix.wav"); audio = mix if story.get("audio") and os.path.exists(mix) else os.path.join(BUILD, "vo.wav")
+    moves = Moves(fx, shots, words, W, H, fps)
     n = int(round(total * fps)); out = os.path.join(BUILD, "preview.mp4" if preview else "FINAL.mp4")
-    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", os.path.join(BUILD, "vo.wav"),
-           "-c:v", "libx264", "-preset", "medium" if not preview else "veryfast", "-crf", "16" if not preview else "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", audio,
+           "-c:v", "libx264", "-preset", "medium" if not preview else "veryfast", "-crf", "16" if not preview else "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k",
            "-af", f"apad=whole_dur={total}", "-t", str(total), "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     hook_end = shots[1]["t0"] if len(shots) > 1 else 0.8
@@ -127,7 +167,7 @@ def main(story_path, preview=False):
         fr = cv2.imread(fp)
         if fr is None: fr = last; missing += 1
         last = fr
-        f = grade(fr.astype(np.float32))
+        f = grade(moves.apply(fr, t).astype(np.float32))
         if fx.get("speed_lines", True) and t < hook_end:
             k = 1.0 - max(0.0, (t - hook_end * 0.55) / (hook_end * 0.45)); f = f * (1 - lines[(i // max(1, fps // 15)) % 3] * 0.85 * k) + 255.0 * lines[(i // max(1, fps // 15)) % 3] * 0.85 * k
         for ft in flashes:

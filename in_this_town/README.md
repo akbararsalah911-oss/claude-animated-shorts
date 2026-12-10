@@ -29,6 +29,7 @@ The video lands in `build\FINAL.mp4`. Add `--preview` for a half-size check firs
 | 1 | `rt_voice.py` | Speaks the lines with a free edge-tts voice, one sentence at a time, removes the dead air between sentences, speeds up until it fits the length. Writes `build\vo.wav` and `build\words.json` (start and end of every word). |
 | 2 | `rt_faces.py` | Draws the face sheet (16 expressions), the clock face, signs and posters into `build\tex\`. |
 | 3 | `rt_render.py` | Run by Blender. Builds the town and the cast from `rt_engine.py`, then calls the story's shot functions once per frame and renders to `build\frames\`. |
+| 3b | `rt_audio.py` | Optional. Only if the story has an `"audio"` block: synthesised music and sound effects cued to shots and words, ducked under the voice, set to -14 LUFS. Writes `build/mix.wav`. |
 | 4 | `rt_finish.py` | Glow, contrast, vignette, speed lines on the hook, captions, then the mp4 with the voice. |
 
 `rt_engine.py` is the 3D kit itself: materials with surface texture, the blocky avatar (`Char`), the street (`Street`), a room (`Room`), lighting moods and the camera. `rt_sheet.py` tiles check stills.
@@ -99,3 +100,9 @@ Measured on 13 real shorts:
 
 - The voice is edge-tts `en-US-AndrewNeural`, a free stand-in for testing. Record your own voice before you publish.
 - `build\` is working output and can be deleted at any time; `make.py` rebuilds it.
+
+
+## Optional extras (story JSON)
+
+- `"audio"`: music sections and sound-effect cues, see the top of `rt_audio.py`. Leave it out for the voice-only finish.
+- `fx.zoom`, `fx.shake`, `fx.punch_words`: edit-room zooms, camera shake and word-timed snap zooms in `rt_finish.py`.

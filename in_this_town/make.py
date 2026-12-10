@@ -31,6 +31,7 @@ def main():
     for p in procs:
         if p.wait() != 0: raise SystemExit("Blender failed; run the rt_render.py command by hand to see why")
     timings["3 render"] = round(time.time() - t, 1); print(f"    {timings['3 render']} s", flush=True)
+    if json.load(open(story, encoding="utf-8")).get("audio"): run("3b music + sfx", [sys.executable, "rt_audio.py", story], timings)
     run("4 finish", [sys.executable, "rt_finish.py", story] + (["--preview"] if preview else []), timings)
     json.dump(timings, open(os.path.join(HERE, "build", "timings.json"), "w"), indent=1)
     print("done:", os.path.join(HERE, "build", "preview.mp4" if preview else "FINAL.mp4"))
