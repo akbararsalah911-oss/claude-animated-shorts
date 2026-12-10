@@ -43,7 +43,7 @@ def shot_times():
 TIMES = shot_times()
 json.dump([{"id": a, "t0": b, "t1": c} for a, b, c in TIMES], open(os.path.join(HERE, "build", "shots.json"), "w"), indent=1)
 
-spec = importlib.util.spec_from_file_location("scene_file", os.path.splitext(story_path)[0] + ".py")
+spec = importlib.util.spec_from_file_location("scene_file", os.path.join(os.path.dirname(story_path), story["scene"]) if story.get("scene") else os.path.splitext(story_path)[0] + ".py")
 scene_file = importlib.util.module_from_spec(spec); spec.loader.exec_module(scene_file)
 
 t_build = time.time()
@@ -79,7 +79,7 @@ if STILLS:
             t = a + (b - a) * fr; frame(min(t, b - 1.0 / fps)); render(os.path.join(out, f"{i:02d}_{sid}_{j}.jpg"))
     print(f"[rt] stills done in {time.time() - t0:.1f}s", flush=True)
 else:
-    out = os.path.join(HERE, "build", "frames"); os.makedirs(out, exist_ok=True)
+    out = os.environ.get("RT_FRAMES") or os.path.join(HERE, "build", "frames"); os.makedirs(out, exist_ok=True)
     k, n = [int(v) for v in part.split("/")]
     todo = [f for f in range(int(round(total * fps))) if f % n == k and t_from <= f / fps < t_to]
     for done, f in enumerate(todo):

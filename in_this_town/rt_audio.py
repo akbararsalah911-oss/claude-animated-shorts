@@ -145,6 +145,13 @@ def sfx_gasp():
 def sfx_impact():
     y = norm(sfx_boom(1.1)); w = norm(sfx_whoosh(0.25, 2000, 6000, up=False)); y[:len(w)] += 0.4 * w; return y
 
+def sfx_pop():
+    d = 0.07; t = t_(d); f = 900 * np.exp(-t * 40) + 500; return osc(f, d, "sin") * np.exp(-t * 55) * np.minimum(1, t / 0.002)
+def sfx_snap():                              # camera shutter for a freeze-frame
+    y = np.zeros(int(0.2 * SR)); a = hp(noise(0.025), 2500) * np.exp(-t_(0.025) * 150); y[:len(a)] += a; y[int(0.07 * SR):int(0.07 * SR) + len(a)] += a * 0.7
+    return y
+
+
 SFX = {k[4:]: v for k, v in globals().items() if k.startswith("sfx_")}
 
 
@@ -256,7 +263,11 @@ def main(story_path):
     cues = []
     for c in A["sfx"]:
         name, at = c[0], c[1]; g = c[2] if len(c) > 2 else 0.0
-        times = [s["t0"] for s in shots[1:]] if at == "cuts" else [when(at)]
+        if at == "cuts": times = [s["t0"] for s in shots[1:]]
+        elif at == "cards":                                     # every caption card as it pops on
+            sys.path.insert(0, HERE); from rt_finish import cards
+            times = [c[0]["t0"] - 0.04 for c in cards(words)]
+        else: times = [when(at)]
         for t in times: cues.append((t, name, g))
     for t, name, g in cues:
         x = norm(SFX[name]()) * db(g); a = max(0, int(t * SR)); fx[a:a + len(x)] += x[:len(fx) - a]
